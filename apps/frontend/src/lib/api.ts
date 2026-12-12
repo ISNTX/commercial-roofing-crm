@@ -77,3 +77,26 @@ export async function fetchCities(): Promise<City[]> {
   if (!res.ok) throw new Error(`Failed to fetch cities: ${res.status}`);
   return res.json();
 }
+
+export interface BillingStatus {
+  active: boolean;
+  status: string | null;
+  current_period_end: string | null;
+  required: boolean;
+}
+
+export async function fetchBillingStatus(): Promise<BillingStatus> {
+  const res = await fetch(`${API_URL}/billing/status`, { headers: await authHeaders() });
+  if (!res.ok) throw new Error(`Failed to load billing status: ${res.status}`);
+  return res.json();
+}
+
+export async function startCheckout(): Promise<string> {
+  const res = await fetch(`${API_URL}/billing/checkout`, {
+    method: "POST",
+    headers: await authHeaders(),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.detail || `Checkout failed: ${res.status}`);
+  return body.url;
+}

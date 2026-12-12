@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import settings
-from app.routers import cities, counties, leads
+from app.routers import billing, cities, counties, leads
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +39,7 @@ app.add_middleware(
 app.include_router(leads.router)
 app.include_router(counties.router)
 app.include_router(cities.router)
+app.include_router(billing.router)
 
 
 @app.get("/health")

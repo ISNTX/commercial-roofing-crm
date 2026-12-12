@@ -20,6 +20,8 @@ jobs:
       - run: pip install ruff
       - run: ruff check .
       - run: python -c "import app.main"
+      - run: pip install pytest
+      - run: python -m pytest -q tests
 
   scraper:
     runs-on: ubuntu-latest

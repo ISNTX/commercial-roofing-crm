@@ -29,9 +29,8 @@ uvicorn app.main:app --reload      # dev server, http://localhost:8000
 
 ruff check .                       # lint (matches CI; B008 is intentionally ignored — see pyproject.toml)
 python -c "import app.main"        # import smoke-check (matches CI)
+python -m pytest -q tests          # billing tests with Stripe/Supabase faked (matches CI)
 ```
-
-No test suite exists yet.
 
 ### Scraper (`apps/scraper`, Node/Express)
 
@@ -132,6 +131,17 @@ header (`SCRAPER_TRIGGER_SECRET` on the scraper service). That migration
 depends on `app.settings.scraper_url` / `app.settings.scraper_trigger_secret`
 being set on the Supabase project first, which needs the scraper's real
 Railway URL.
+
+**Live lead source**: `cities/sanAntonio.js` reads the City of San Antonio's
+open-data permits API (re-roof, new building, commercial remodel, addition,
+solar permits), ported from `ISNTX/Txroofrepair`. See `UNIFICATION.md` for the
+plan that merges the other roofing repos into this one.
+
+**Billing** (`apps/backend/app/routers/billing.py`): Stripe Checkout for
+RoofLeads Pro, prices by lookup key (`isntx_roofleads_pro_monthly`,
+`isntx_roofleads_pro_setup`); the `/billing/webhook` endpoint verifies the
+Stripe signature and upserts `subscriptions`; `BILLING_REQUIRED=true` makes
+`/leads` answer 402 without an active subscription.
 
 **Lead capture wiring**: every lead the scraper inserts is also POSTed to
 the central outreach engine (`apps/scraper/src/lib/outreach.js`),

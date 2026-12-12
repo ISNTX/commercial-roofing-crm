@@ -1,4 +1,5 @@
 import { AuthProvider, useAuth } from "@/lib/AuthProvider";
+import BillingBanner from "@/components/BillingBanner";
 import LeadsDashboard from "./pages/LeadsDashboard";
 import Login from "./pages/Login";
 
@@ -17,8 +18,8 @@ function AppShell() {
     <div className="min-h-screen">
       <header className="flex items-center justify-between border-b bg-white px-6 py-4">
         <div>
-          <h1 className="text-lg font-semibold">Commercial Roofing CRM</h1>
-          <p className="text-sm text-slate-500">Texas lead-gen dashboard</p>
+          <h1 className="text-lg font-semibold">RoofLeads Pro</h1>
+          <p className="text-sm text-slate-500">Texas roofing leads from building permits</p>
         </div>
         <button
           onClick={signOut}
@@ -28,6 +29,7 @@ function AppShell() {
         </button>
       </header>
       <main className="p-6">
+        <BillingBanner />
         <LeadsDashboard />
       </main>
     </div>

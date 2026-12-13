@@ -2,10 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from postgrest.exceptions import APIError
 from supabase import Client
 
-from app.core.auth import require_user
 from app.core.supabase import get_supabase
+from app.routers.billing import require_active_subscription
 
-router = APIRouter(prefix="/leads", tags=["leads"], dependencies=[Depends(require_user)])
+router = APIRouter(
+    prefix="/leads", tags=["leads"], dependencies=[Depends(require_active_subscription)]
+)
 
 
 @router.get("")

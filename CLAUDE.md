@@ -96,11 +96,23 @@ finds the Railway URL directly.
 
 **Write path bypasses RLS by design**: RLS is enabled on every table in
 `supabase/migrations`, with `authenticated`-role read policies (and an
-intentionally permissive `authenticated` update policy on `leads` — this
-is a small internal-team tool, not multi-tenant). The backend and scraper
+intentionally permissive `authenticated` update policy on `leads`, which
+are shared permit data). The backend and scraper
 both connect with the Supabase **service-role** key
 (`apps/backend/app/core/supabase.py`, `apps/scraper/src/lib/supabaseClient.js`),
 which bypasses RLS entirely — that's the intended write path, not a gap.
+
+**CRM is multi-company** (migration `20261218000000_crm_core.sql`):
+`organizations` + `org_members`, and every CRM table (`customers`, `deals`,
+`estimates`, `estimate_items`, `jobs`, `activities`) carries `org_id`.
+Because the backend uses the service-role key, tenant isolation lives in
+the backend: CRM routes take `OrgContext` from `app/core/org.py::require_org`
+and must scope every read and write by `ctx.org_id` (use `crm_query` /
+`crm_get`). RLS read policies use `is_org_member(org_id)` as a second line
+of defence. The only unauthenticated routes are `/public/estimates/{token}`
+(the customer's signing page, keyed by a 32-byte random token) and the
+Stripe webhook. Backend CRM tests use `tests/fakes.py`, an in-memory
+stand-in for the supabase-py query builder.
 
 **Scraper registration pattern**: city scrapers live one-file-per-city in
 `apps/scraper/src/cities/`, registered by name in `registry.js`. A city

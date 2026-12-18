@@ -4,8 +4,33 @@ import {
   useReactTable,
   type ColumnDef,
 } from "@tanstack/react-table";
+import { useState } from "react";
 import type { Lead } from "@/lib/api";
+import { post, type Customer } from "@/lib/crm";
+import { go } from "@/lib/router";
 import StatusBadge from "./StatusBadge";
+
+function AddToCrm({ leadId }: { leadId: string }) {
+  const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  return (
+    <button
+      className="whitespace-nowrap rounded-md border px-2 py-1 text-xs text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+      disabled={state === "busy"}
+      title={state === "error" ? "Couldn't add this lead. Try again." : undefined}
+      onClick={async () => {
+        setState("busy");
+        try {
+          const customer = await post<Customer>(`/customers/from-lead/${leadId}`);
+          go(`/customers/${customer.id}`);
+        } catch {
+          setState("error");
+        }
+      }}
+    >
+      {state === "error" ? "Retry" : "Add to CRM"}
+    </button>
+  );
+}
 
 const columns: ColumnDef<Lead>[] = [
   {
@@ -46,6 +71,11 @@ const columns: ColumnDef<Lead>[] = [
     header: "Scraped",
     accessorKey: "scraped_at",
     cell: (info) => new Date(info.getValue<string>()).toLocaleDateString(),
+  },
+  {
+    header: "",
+    id: "actions",
+    cell: (info) => <AddToCrm leadId={info.row.original.id} />,
   },
 ];
 

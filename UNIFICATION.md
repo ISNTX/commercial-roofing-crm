@@ -37,19 +37,25 @@ be retired in favour of the deployed branch.
   `BILLING_REQUIRED` switch that limits the leads API to subscribers.
   Dashboard shows a Subscribe banner to non-subscribers.
 
+- **CRM core** (Dec 18, rebuilt on this repo's stack rather than copied from
+  `Txroofrepair`, on Brandon's choice): companies with members and roles,
+  customers (with "Add to CRM" from a permit lead), deals on a pipeline board,
+  estimates with line items, sales tax and an online signing link, jobs with
+  scheduling, and a timeline per customer. Migration
+  `20261218000000_crm_core.sql`; routes in `apps/backend/app/routers/`
+  (`orgs`, `customers`, `deals`, `estimates`, `jobs`, `activities`).
+
 ## Next, in order
 
 1. **Data**: export J&K's Replit Postgres (`pg_dump` of the `Txroofrepair`
    database) and load the CRM tables into Supabase. Needs the Replit
    `DATABASE_URL`; the export contains customer personal data, so it moves
    straight from Replit into Supabase and is never committed.
-2. **Accounts**: add `organizations` and an `org_id` on every customer-data
-   table, with RLS by organization, so each paying contractor sees only their
-   own customers and territories. J&K becomes the first organization.
-3. **CRM modules** from `Txroofrepair`, ported onto Supabase Auth and Supabase
-   Storage (replacing Replit Auth, Replit object storage and the Replit Stripe
-   connector), in this order: customers, estimates + e-sign, jobs, pipeline,
-   crews, canvassing, campaigns, contracts, customer portal.
+2. **Accounts**: done for the CRM tables (see CRM core). Still to do: team
+   invites, and billing per company instead of per user.
+3. **More CRM modules**, rebuilt on this stack using `Txroofrepair` as the
+   feature reference: estimate PDF and email delivery, invoices and payments,
+   crews and calendar, canvassing, campaigns, contracts, customer portal.
 4. **Learning**: feed lead outcomes (`status`: qualified / disqualified, won
    jobs) back into lead scoring (`Txroofrepair/server/services/leadScoringService.ts`).
 5. **More cities**: one scraper per city open-data permit feed, verified

@@ -5,12 +5,16 @@ repository, on the standard stack (GitHub + Supabase + Railway), as one
 product: **RoofLeads Pro**, a roofing contractor CRM with a daily lead feed
 from official building-permit data.
 
-Stripe: product `isntx_roofleads_pro` in the **Isntx** Stripe account (listed
-as "Crypto" in Stripe, `acct_1SyjteGc0ckSwVfk`), which already takes cards and
-pays out. Prices by lookup key: `isntx_roofleads_pro_monthly` ($497/month) and
-`isntx_roofleads_pro_setup` ($1,500 one-time). Ready-made purchase link for
-both: https://buy.stripe.com/bJecN598s4Fk2ab3r487K0g. An earlier copy in the
-"New Business" account is archived.
+Stripe: product `isntx_roofleads_pro` in the **SaaS** Stripe account
+(`acct_1TYPosBW3vFgBwvz`, display name "SaaS", statement descriptor
+ISNTX.COM), which takes cards and pays out to a verified bank account. Prices
+by lookup key: `isntx_roofleads_pro_monthly` ($497/month) and
+`isntx_roofleads_pro_setup` ($1,500 one-time). Purchase link for both:
+https://buy.stripe.com/5kQcN41Te0w6axY4QU1VK01. Webhook `we_1UoesPBW3vFgBwvzH4QpfGsK`
+posts to the backend's `/billing/webhook`; its signing secret is set as
+`STRIPE_WEBHOOK_SECRET` on the Railway `fastapi` service. Earlier copies exist
+in the "Crypto" account (still active, with its own purchase link) and in
+"New Business" (archived); archive the Crypto copy so there is one place to buy.
 
 ## The three sources
 
@@ -58,12 +62,10 @@ be retired in favour of the deployed branch.
 ## Before selling
 
 - This repository is public. Make it private before paid customers rely on it.
-- Set `STRIPE_SECRET_KEY` on the backend Railway service to a secret (or
-  restricted) key from the Isntx Stripe account, never from New Business.
-- In the Isntx account, add a webhook endpoint at
-  `https://<backend>/billing/webhook` for `checkout.session.completed` and
-  `customer.subscription.created/updated/deleted`, and set its signing secret
-  as `STRIPE_WEBHOOK_SECRET` on the backend.
+- Set `STRIPE_SECRET_KEY` on the Railway `fastapi` service to a secret (or
+  restricted) key from the SaaS Stripe account, the same account as the webhook.
+- Set `SUPABASE_SERVICE_ROLE_KEY` on the Railway `fastapi` service; without it
+  the backend can't read leads or record subscriptions.
 - Set `APP_URL` on the backend to the dashboard URL so Checkout returns there.
 - Apply `supabase/migrations/20261212000000_add_subscriptions.sql` once the
   Supabase project is restored.
